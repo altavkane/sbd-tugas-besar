@@ -1,0 +1,46 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sbd-mysql
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+      - ./backups:/backups
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --server-id=1
+      - --log-bin=/var/lib/mysql/mysql-bin
+      - --binlog-format=ROW
+      - --binlog-expire-logs-seconds=604800
+      - --slow-query-log=1
+      - --slow-query-log-file=/var/lib/mysql/slow.log
+      - --long-query-time=1
+      - --max-connections=300
+      - --innodb-buffer-pool-size=1G
+
+  adminer:
+    image: adminer
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+
+  generator:
+    image: python:3.12-slim
+    profiles: ["tools"]
+    env_file: .env
+    environment:
+      DB_HOST: mysql
+    volumes:
+      - ./scripts/generator:/gen
+    depends_on:
+      - mysql
+    command: sh -c "pip install -q faker bcrypt mysql-connector-python && python /gen/generate.py"
+
+volumes:
+  mysql_data:
