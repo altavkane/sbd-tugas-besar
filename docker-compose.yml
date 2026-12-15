@@ -30,6 +30,17 @@ services:
     depends_on:
       - mysql
 
+  backend:
+    build: ./backend
+    container_name: sbd-backend
+    env_file: .env
+    environment:
+      DB_HOST: mysql
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mysql
+
   generator:
     image: python:3.12-slim
     profiles: ["tools"]
