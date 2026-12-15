@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Riwayat sewa</h1>
+<form method="get" style="display:flex;gap:1rem;align-items:end;flex-wrap:wrap">
+  {% if session['role'] != 'pelanggan' %}
+  <label>ID pelanggan <input name="id_pelanggan" type="number" min="1" value="{{ f.get('id_pelanggan', '') }}"></label>
+  {% endif %}
+  <label>Dari <input name="dari" type="date" value="{{ f.get('dari', '') }}"></label>
+  <label>Sampai <input name="sampai" type="date" value="{{ f.get('sampai', '') }}"></label>
+  <label>Status
+    <select name="status" style="display:block;margin:.25rem 0 1rem;padding:.4rem">
+      <option value="">semua</option>
+      {% for s in ('berjalan', 'selesai', 'batal') %}
+      <option value="{{ s }}" {% if f.get('status') == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit" style="margin-bottom:1rem">Cari</button>
+</form>
+<table>
+  <tr><th>ID</th><th>Tanggal</th><th>Pelanggan</th><th>Barang</th><th>Hari</th><th>Status</th><th>Total</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.id_penyewaan }}</td><td>{{ r.tgl_sewa }}</td><td>{{ r.pelanggan }}</td>
+    <td>{{ r.barang }}</td><td>{{ r.durasi_hari }}</td><td>{{ r.status }}</td>
+    <td>{{ "{:,.0f}".format(r.total) }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">Tidak ada data.</td></tr>
+  {% endfor %}
+</table>
+<p>
+  Halaman {{ page }}
+  {% if page > 1 %}<a href="{{ url_for('sewa.riwayat', page=page-1, **args) }}">&laquo; Sebelumnya</a>{% endif %}
+  {% if has_next %}<a href="{{ url_for('sewa.riwayat', page=page+1, **args) }}">Berikutnya &raquo;</a>{% endif %}
+</p>
+{% endblock %}

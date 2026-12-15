@@ -23,6 +23,7 @@
     <a href="{{ url_for('barang.daftar') }}">Barang</a>
     <a href="{{ url_for('sewa.sewa') }}">Sewa</a>
     {% endif %}
+    <a href="{{ url_for('sewa.riwayat') }}">Riwayat</a>
     <span class="spacer"></span>
     <span>{{ session['username'] }} ({{ session['role'] }})</span>
     <a href="{{ url_for('logout') }}">Keluar</a>

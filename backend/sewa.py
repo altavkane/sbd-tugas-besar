@@ -1,8 +1,7 @@
-from datetime import datetime, timedelta
 from flask import (Blueprint, render_template, request, redirect,
-                   url_for, flash, current_app)
+                   url_for, flash, current_app, session)
 from auth import login_required
-from db import pool
+from db import pool, query
 
 bp = Blueprint("sewa", __name__, url_prefix="/sewa")
 STAFF = ("admin", "operator")
@@ -79,3 +78,43 @@ def sewa():
     flash(f"Penyewaan #{id_sewa} berhasil: {b['nama']}, {durasi} hari, "
           f"total Rp {total:,.0f}")
     return redirect(url_for("sewa.sewa"))
+    
+PER_PAGE = 20
+STATUS = ("berjalan", "selesai", "batal")
+
+
+@bp.route("/riwayat")
+@login_required()
+def riwayat():
+    page = max(request.args.get("page", 1, type=int), 1)
+    status = request.args.get("status", "")
+    dari = request.args.get("dari", "")
+    sampai = request.args.get("sampai", "")
+    id_pel = request.args.get("id_pelanggan", type=int)
+    if session["role"] == "pelanggan":
+        id_pel = session["id_pelanggan"]
+
+    where, params = [], []
+    if id_pel:
+        where.append("s.id_pelanggan = %s"); params.append(id_pel)
+    if status in STATUS:
+        where.append("s.status = %s"); params.append(status)
+    if dari:
+        where.append("s.tgl_sewa >= %s"); params.append(dari)
+    if sampai:
+        where.append("s.tgl_sewa < DATE_ADD(%s, INTERVAL 1 DAY)"); params.append(sampai)
+    clause = ("WHERE " + " AND ".join(where)) if where else ""
+
+    rows = query(
+        "SELECT s.id_penyewaan, s.tgl_sewa, p.nama AS pelanggan, b.nama AS barang, "
+        "s.durasi_hari, s.status, (s.total_biaya + s.denda) AS total "
+        "FROM penyewaan s "
+        "JOIN pelanggan p ON p.id_pelanggan = s.id_pelanggan "
+        "JOIN barang b ON b.id_barang = s.id_barang "
+        f"{clause} ORDER BY s.id_penyewaan DESC LIMIT %s OFFSET %s",
+        params + [PER_PAGE + 1, (page - 1) * PER_PAGE])
+    has_next = len(rows) > PER_PAGE
+    args = {k: v for k, v in (("status", status), ("dari", dari),
+                              ("sampai", sampai), ("id_pelanggan", id_pel)) if v}
+    return render_template("riwayat.html", rows=rows[:PER_PAGE], page=page,
+                           has_next=has_next, args=args, f=request.args)

@@ -1,8 +1,22 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Dashboard</h1>
-<p>Halo, {{ session['username'] }}. Peran kamu: <strong>{{ session['role'] }}</strong>.</p>
+<p>Halo, {{ session['username'] }}. Peran kamu: <b>{{ session['role'] }}</b>.</p>
 <p>Jumlah barang: {{ "{:,}".format(jumlah_barang) }}</p>
-<p>Jumlah penyewaan: {{ "{:,}".format(jumlah_sewa) }}</p>
-<p>Jumlah pembayaran: {{ "{:,}".format(jumlah_bayar) }}</p>
+{% if per_bulan %}
+<h2>Pendapatan per bulan (12 bulan terakhir)</h2>
+<table>
+  <tr><th>Bulan</th><th>Jumlah sewa</th><th>Pendapatan (Rp)</th></tr>
+  {% for r in per_bulan %}
+  <tr><td>{{ r.bulan }}</td><td>{{ r.jumlah }}</td><td>{{ "{:,.0f}".format(r.pendapatan) }}</td></tr>
+  {% endfor %}
+</table>
+<h2>10 barang terlaris</h2>
+<table>
+  <tr><th>Kode</th><th>Nama</th><th>Jumlah sewa</th></tr>
+  {% for r in terlaris %}
+  <tr><td>{{ r.kode }}</td><td>{{ r.nama }}</td><td>{{ r.jumlah }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
 {% endblock %}

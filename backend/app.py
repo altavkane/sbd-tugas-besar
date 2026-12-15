@@ -58,7 +58,21 @@ def logout():
 @login_required()
 def dashboard():
     jumlah_barang = query("SELECT COUNT(*) AS n FROM barang")[0]["n"]
-    return render_template("dashboard.html", jumlah_barang=jumlah_barang)
+    per_bulan, terlaris = [], []
+    if session.get("role") in ("admin", "operator"):
+        per_bulan = query(
+            "SELECT CONCAT(YEAR(tgl_sewa), '-', LPAD(MONTH(tgl_sewa), 2, '0')) AS bulan, "
+            "COUNT(*) AS jumlah, SUM(total_biaya + denda) AS pendapatan "
+            "FROM penyewaan WHERE status IN ('berjalan', 'selesai') "
+            "AND tgl_sewa >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) "
+            "GROUP BY bulan ORDER BY bulan")
+        terlaris = query(
+            "SELECT b.kode, b.nama, COUNT(*) AS jumlah "
+            "FROM penyewaan s JOIN barang b ON b.id_barang = s.id_barang "
+            "WHERE s.status IN ('berjalan', 'selesai') "
+            "GROUP BY b.id_barang, b.kode, b.nama ORDER BY jumlah DESC LIMIT 10")
+    return render_template("dashboard.html", jumlah_barang=jumlah_barang,
+                           per_bulan=per_bulan, terlaris=terlaris)
 
 
 @app.errorhandler(403)
