@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<p>Halo, {{ session['username'] }}. Peran kamu: <strong>{{ session['role'] }}</strong>.</p>
+<p>Jumlah barang: {{ "{:,}".format(jumlah_barang) }}</p>
+<p>Jumlah penyewaan: {{ "{:,}".format(jumlah_sewa) }}</p>
+<p>Jumlah pembayaran: {{ "{:,}".format(jumlah_bayar) }}</p>
+{% endblock %}

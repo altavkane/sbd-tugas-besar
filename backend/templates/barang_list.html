@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Barang</h1>
+<form method="get" style="display:flex;gap:.5rem;align-items:center">
+  <input name="q" value="{{ q }}" placeholder="Cari kode atau nama" style="margin:0">
+  <button type="submit">Cari</button>
+  <a href="{{ url_for('barang.tambah') }}">+ Tambah barang</a>
+</form>
+<p>{{ "{:,}".format(total) }} barang. Halaman {{ page }} dari {{ pages }}.</p>
+<table>
+  <tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Harga/hari</th><th>Stok</th><th></th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.kode }}</td>
+    <td>{{ r.nama }}</td>
+    <td>{{ r.kategori }}</td>
+    <td>{{ "{:,.0f}".format(r.harga_per_hari) }}</td>
+    <td>{{ r.stok_tersedia }} / {{ r.stok_total }}</td>
+    <td>
+      <a href="{{ url_for('barang.ubah', id_barang=r.id_barang) }}">Ubah</a>
+      {% if session['role'] == 'admin' %}
+      <form method="post" action="{{ url_for('barang.hapus', id_barang=r.id_barang) }}"
+            style="display:inline" onsubmit="return confirm('Hapus barang ini?')">
+        <button type="submit">Hapus</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">Tidak ada data.</td></tr>
+  {% endfor %}
+</table>
+<p>
+  {% if page > 1 %}<a href="{{ url_for('barang.daftar', q=q, page=page-1) }}">&laquo; Sebelumnya</a>{% endif %}
+  {% if page < pages %}<a href="{{ url_for('barang.daftar', q=q, page=page+1) }}">Berikutnya &raquo;</a>{% endif %}
+</p>
+{% endblock %}

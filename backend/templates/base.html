@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistem Penyewaan</title>
+  <style>
+    body { font-family: sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    nav { display: flex; gap: 1rem; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: .5rem; margin-bottom: 1rem; }
+    nav .spacer { flex: 1; }
+    .flash { background: #fde8e8; padding: .5rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+    input { display: block; margin: .25rem 0 1rem; padding: .4rem; width: 260px; }
+    button { padding: .4rem 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ddd; padding: .4rem; text-align: left; }
+  </style>
+</head>
+<body>
+  {% if session.get('id_pengguna') %}
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    {% if session['role'] in ('admin', 'operator') %}
+    <a href="{{ url_for('barang.daftar') }}">Barang</a>
+    <a href="{{ url_for('sewa.sewa') }}">Sewa</a>
+    {% endif %}
+    <span class="spacer"></span>
+    <span>{{ session['username'] }} ({{ session['role'] }})</span>
+    <a href="{{ url_for('logout') }}">Keluar</a>
+  </nav>
+  {% endif %}
+  {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</body>
+</html>

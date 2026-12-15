@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ judul }}</h1>
+<form method="post">
+  <label>Kategori
+    <select name="id_kategori" required style="display:block;margin:.25rem 0 1rem;padding:.4rem">
+      {% for k in kategori %}
+      <option value="{{ k.id_kategori }}" {% if k.id_kategori|string == b.get('id_kategori', '')|string %}selected{% endif %}>{{ k.nama }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Kode <input name="kode" value="{{ b.get('kode', '') }}" required></label>
+  <label>Nama <input name="nama" value="{{ b.get('nama', '') }}" required></label>
+  <label>Harga per hari <input name="harga_per_hari" type="number" step="0.01" min="0.01" value="{{ b.get('harga_per_hari', '') }}" required></label>
+  <label>Stok total <input name="stok_total" type="number" min="0" value="{{ b.get('stok_total', '') }}" required></label>
+  <button type="submit">Simpan</button>
+  <a href="{{ url_for('barang.daftar') }}">Batal</a>
+</form>
+{% endblock %}
