@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Pelanggan</h1>
+<form method="get" style="display:flex;gap:1rem;align-items:center">
+  <input name="q" placeholder="Cari nama atau email" value="{{ q }}" style="margin:0">
+  <button type="submit">Cari</button>
+  <a href="{{ url_for('pelanggan.baru') }}">+ Tambah pelanggan</a>
+</form>
+<table>
+  <tr><th>ID</th><th>Nama</th><th>Email</th><th>Kota</th><th></th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.id_pelanggan }}</td><td>{{ r.nama }}</td><td>{{ r.email }}</td><td>{{ r.kota }}</td>
+    <td>
+      <a href="{{ url_for('pelanggan.ubah', pid=r.id_pelanggan) }}">Ubah</a>
+      <form method="post" action="{{ url_for('pelanggan.hapus', pid=r.id_pelanggan) }}" style="display:inline"
+            onsubmit="return confirm('Hapus pelanggan ini?')">
+        <button type="submit">Hapus</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">Tidak ada data.</td></tr>
+  {% endfor %}
+</table>
+<p>
+  Halaman {{ page }}
+  {% if page > 1 %}<a href="{{ url_for('pelanggan.daftar', page=page-1, q=q) }}">&laquo; Sebelumnya</a>{% endif %}
+  {% if has_next %}<a href="{{ url_for('pelanggan.daftar', page=page+1, q=q) }}">Berikutnya &raquo;</a>{% endif %}
+</p>
+{% endblock %}

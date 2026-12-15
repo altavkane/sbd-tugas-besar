@@ -6,12 +6,14 @@ from auth import login_required
 from db import query
 from barang import bp as barang_bp
 from sewa import bp as sewa_bp
+from pelanggan import bp as pelanggan_bp
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.register_blueprint(barang_bp)
 app.register_blueprint(sewa_bp)
+app.register_blueprint(pelanggan_bp)
 
 
 @app.route("/health")

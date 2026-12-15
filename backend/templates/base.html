@@ -22,6 +22,7 @@
     {% if session['role'] in ('admin', 'operator') %}
     <a href="{{ url_for('barang.daftar') }}">Barang</a>
     <a href="{{ url_for('sewa.sewa') }}">Sewa</a>
+    <a href="{{ url_for('pelanggan.daftar') }}">Pelanggan</a>
     {% endif %}
     <a href="{{ url_for('sewa.riwayat') }}">Riwayat</a>
     <span class="spacer"></span>
