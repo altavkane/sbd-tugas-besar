@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Pengembalian barang</h1>
+<form method="post">
+  <label>ID penyewaan <input name="id_penyewaan" type="number" min="1" value="{{ f.get('id_penyewaan', '') }}" required></label>
+  <label>Metode bayar denda
+    <select name="metode" style="display:block;margin:.25rem 0 1rem;padding:.4rem">
+      {% for m in ('tunai', 'transfer', 'qris') %}
+      <option value="{{ m }}" {% if f.get('metode') == m %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Proses pengembalian</button>
+</form>
+{% endblock %}
