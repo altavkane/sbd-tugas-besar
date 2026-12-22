@@ -1,0 +1,12 @@
+--- awal
+Variable_name	Value
+Innodb_row_lock_waits	61
+Max_used_connections	41
+Slow_queries	1028
+Threads_connected	41
+--- akhir
+Variable_name	Value
+Innodb_row_lock_waits	61
+Max_used_connections	41
+Slow_queries	1178
+Threads_connected	41

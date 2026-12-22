@@ -56,19 +56,33 @@ def logout():
     return redirect(url_for("login"))
 
 
+_CACHE = {}
+
+
+def query_cached(sql, ttl=300):
+    import time
+    now = time.time()
+    hit = _CACHE.get(sql)
+    if hit and now - hit[0] < ttl:
+        return hit[1]
+    rows = query(sql)
+    _CACHE[sql] = (now, rows)
+    return rows
+
+
 @app.route("/dashboard")
 @login_required()
 def dashboard():
     jumlah_barang = query("SELECT COUNT(*) AS n FROM barang")[0]["n"]
     per_bulan, terlaris = [], []
     if session.get("role") in ("admin", "operator"):
-        per_bulan = query(
+        per_bulan = query_cached(
             "SELECT CONCAT(YEAR(tgl_sewa), '-', LPAD(MONTH(tgl_sewa), 2, '0')) AS bulan, "
             "COUNT(*) AS jumlah, SUM(total_biaya + denda) AS pendapatan "
             "FROM penyewaan WHERE status IN ('berjalan', 'selesai') "
             "AND tgl_sewa >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH) "
             "GROUP BY bulan ORDER BY bulan")
-        terlaris = query(
+        terlaris = query_cached(
             "SELECT b.kode, b.nama, COUNT(*) AS jumlah "
             "FROM penyewaan s JOIN barang b ON b.id_barang = s.id_barang "
             "WHERE s.status IN ('berjalan', 'selesai') "

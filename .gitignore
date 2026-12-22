@@ -1,3 +1,13 @@
 .env
 backups/
-__pycache__/
+__pycache__/backup_*.sql
+binlog_backup/
+
+*.sql.bak
+*.bak
+*.jtl
+*.log
+backup_full.sql
+backup/
+binlog_backup/
+jmeter/*cadangan*
